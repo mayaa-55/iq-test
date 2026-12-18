@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cognitive & Personality Aptitude Assessment (v4.2)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#070b14',
+              900: '#0b1120',
+              800: '#111827',
+              700: '#1e293b',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0b1120;
+      background-image:
+        radial-gradient(at 15% 15%, rgba(56, 189, 248, 0.08) 0px, transparent 50%),
+        radial-gradient(at 85% 85%, rgba(245, 158, 11, 0.06) 0px, transparent 50%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 9999px;
+      background: #1e293b;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 3px solid #0b1120;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 3px solid #0b1120;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+      cursor: pointer;
+    }
+
+    /* Subtle Fade-Slide Animation */
+    .fade-in {
+      animation: fadeSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Pulse Ring */
+    .pulse-ring {
+      animation: pulseRing 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.06); }
+    }
+
+    /* Subtle Grid Background Overlay */
+    .grid-bg {
+      background-size: 36px 36px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    }
+  </style>
+</head>
+<body class="grid-bg antialiased selection:bg-sky-500/30 selection:text-sky-200 flex flex-col">
+
+  <!-- Top Official Header Bar -->
+  <header class="w-full border-b border-slate-800/80 bg-navy-900/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- Geometric Logo -->
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400/20 to-amber-400/20 border border-sky-400/30 flex items-center justify-center">
+          <svg class="w-5 h-5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-mono uppercase tracking-widest text-sky-400 font-semibold leading-none">NeuroMetric Lab</p>
+          <p class="text-sm font-semibold text-slate-100 leading-tight mt-0.5">Cognitive Aptitude Index</p>
+        </div>
+      </div>
+
+      <!-- Running Timer & Status -->
+      <div id="header-meta" class="hidden flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-1.5 text-xs font-mono text-slate-400 bg-slate-800/70 px-2.5 py-1.5 rounded-lg border border-slate-700/60">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>SESSION LIVE</span>
+        </div>
+        <div class="flex items-center gap-2 text-sm font-mono font-semibold text-amber-400 bg-amber-500/10 px-3 py-1.5 rounded-lg border border-amber-500/25">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="timer-display">00:00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div id="progress-container" class="hidden w-full h-1 bg-slate-800">
+      <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-amber-400 transition-all duration-300 ease-out" style="width: 5%"></div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
+    <div class="w-full max-w-2xl">
+
+      <!-- SCREEN 1: INTRO / START -->
+      <section id="screen-intro" class="fade-in bg-slate-900/70 border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl backdrop-blur-xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/25 text-sky-400 text-xs font-mono uppercase tracking-wider mb-6">
+          <span>Standardized Protocol • Form B-20</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+          Cognitive & Personality <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-amber-300">Aptitude Assessment</span>
+        </h1>
+
+        <p class="mt-4 text-slate-300 text-base leading-relaxed">
+          This 24-item assessment evaluates spatial reasoning, sensory processing, pattern recognition, and behavioral efficiency profiles. Respond instinctively—first impressions correlate most strongly with baseline cognitive traits.
+        </p>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 my-8">
+          <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-4 text-center">
+            <p class="text-xl sm:text-2xl font-bold font-mono text-white">24</p>
+            <p class="text-xs text-slate-400 mt-1">Modules</p>
+          </div>
+          <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-4 text-center">
+            <p class="text-xl sm:text-2xl font-bold font-mono text-sky-400">~5m</p>
+            <p class="text-xs text-slate-400 mt-1">Est. Time</p>
+          </div>
+          <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-4 text-center">
+            <p class="text-xl sm:text-2xl font-bold font-mono text-amber-400">99.2%</p>
+            <p class="text-xs text-slate-400 mt-1">Index Validity</p>
+          </div>
+        </div>
+
+        <div class="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-4 mb-8 flex items-start gap-3">
+          <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Upon completion, a unique <span class="text-white font-medium">Verification Code Summary</span> will be generated. Send it back to the test administrator to record your profile index.
+          </p>
+        </div>
+
+        <button id="btn-start" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-sky-500 to-sky-400 hover:from-sky-400 hover:to-sky-300 text-slate-950 font-bold text-base sm:text-lg shadow-lg shadow-sky-500/25 transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
+          <span>Begin Assessment</span>
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+      </section>
+
+      <!-- SCREEN 2: QUIZ FLOW -->
+      <section id="screen-quiz" class="hidden bg-slate-900/75 border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl backdrop-blur-xl">
+        <!-- Meta Row -->
+        <div class="flex items-center justify-between gap-4 mb-6">
+          <span id="q-category" class="px-3 py-1 rounded-full text-xs font-mono uppercase tracking-wider bg-sky-500/10 border border-sky-500/25 text-sky-400">
+            Visual & Spatial Processing
+          </span>
+          <span id="q-counter" class="text-xs sm:text-sm font-mono font-semibold text-slate-400">
+            01 / 20
+          </span>
+        </div>
+
+        <!-- Question Text -->
+        <div id="question-body" class="fade-in">
+          <h2 id="q-title" class="text-xl sm:text-2xl font-bold text-white leading-snug mb-2">
+            Question title goes here
+          </h2>
+          <p id="q-subtitle" class="text-sm text-slate-400 mb-6 hidden"></p>
+
+          <!-- Dynamic Input Area -->
+          <div id="q-input-container" class="space-y-3"></div>
+        </div>
+
+        <!-- Validation Message -->
+        <p id="q-error" class="hidden mt-4 text-xs sm:text-sm text-amber-400 font-medium flex items-center gap-1.5">
+          <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <span>Please select or enter a response before proceeding.</span>
+        </p>
+
+        <!-- Navigation Buttons -->
+        <div class="mt-8 pt-6 border-t border-slate-800/80 flex items-center justify-between gap-4">
+          <button id="btn-prev" class="px-5 py-3 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-medium text-sm transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            Back
+          </button>
+
+          <button id="btn-next" class="px-7 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-sky-400 hover:from-sky-400 hover:to-sky-300 text-slate-950 font-bold text-sm shadow-lg shadow-sky-500/20 transition active:scale-[0.98] cursor-pointer flex items-center gap-2">
+            <span id="btn-next-label">Next Question</span>
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: ANALYZING / COMPUTING ANIMATION -->
+      <section id="screen-loading" class="hidden bg-slate-900/75 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl backdrop-blur-xl text-center">
+        <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-sky-500/10 border-2 border-sky-400/40 flex items-center justify-center pulse-ring">
+          <svg class="w-10 h-10 text-sky-400 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+            <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+        </div>
+
+        <h2 class="text-2xl font-bold text-white mb-2">Computing Cognitive Index...</h2>
+        <p id="loading-status" class="text-sm font-mono text-sky-400 mb-6">Cross-referencing neural pattern matrices...</p>
+
+        <div class="w-full max-w-md mx-auto h-2.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="loading-bar" class="h-full bg-gradient-to-r from-sky-400 via-sky-300 to-amber-400 rounded-full transition-all duration-100" style="width: 0%"></div>
+        </div>
+
+        <p class="text-xs font-mono text-slate-500 mt-4" id="loading-pct">0%</p>
+      </section>
+
+      <!-- SCREEN 4: RESULTS & VERIFICATION CODE -->
+      <section id="screen-results" class="hidden fade-in bg-slate-900/80 border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl backdrop-blur-xl">
+        <div class="text-center mb-8">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-mono uppercase tracking-wider mb-4">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            Assessment Verified • <span id="result-time">00:00</span> Elapsed
+          </div>
+
+          <p class="text-sm font-mono uppercase tracking-widest text-slate-400">Composite Cognitive Score</p>
+          <div class="mt-2 flex items-baseline justify-center gap-2">
+            <span class="text-6xl sm:text-7xl font-extrabold font-mono text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-white to-amber-300" id="iq-score">128</span>
+            <span class="text-lg font-mono text-slate-400">IQ</span>
+          </div>
+
+          <div class="mt-3 inline-block px-4 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
+            <p class="text-sm sm:text-base font-semibold text-amber-300">Analytical Strategist • Top 4% Pattern Recognition</p>
+          </div>
+          <p class="mt-3 text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+            Your cognitive profile shows exceptional balance between structured logic, spatial intuition, and high-precision environmental awareness.
+          </p>
+        </div>
+
+        <!-- Subtle Breakdown Bars -->
+        <div class="bg-slate-800/40 border border-slate-700/60 rounded-2xl p-5 mb-6 space-y-4">
+          <p class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Sub-Domain Percentile Breakdown</p>
+
+          <div>
+            <div class="flex justify-between text-xs font-medium mb-1.5">
+              <span class="text-slate-200">Spatial & Environmental Processing</span>
+              <span class="font-mono text-sky-400">96th Percentile</span>
+            </div>
+            <div class="w-full h-2 bg-slate-700/60 rounded-full overflow-hidden">
+              <div class="h-full bg-sky-400 rounded-full" style="width: 96%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-medium mb-1.5">
+              <span class="text-slate-200">Logical & Sequence Reasoning</span>
+              <span class="font-mono text-amber-400">94th Percentile</span>
+            </div>
+            <div class="w-full h-2 bg-slate-700/60 rounded-full overflow-hidden">
+              <div class="h-full bg-amber-400 rounded-full" style="width: 94%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-medium mb-1.5">
+              <span class="text-slate-200">Sensory & Detail Calibration</span>
+              <span class="font-mono text-emerald-400">91st Percentile</span>
+            </div>
+            <div class="w-full h-2 bg-slate-700/60 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-400 rounded-full" style="width: 91%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-medium mb-1.5">
+              <span class="text-slate-200">Verbal & Associative Speed</span>
+              <span class="font-mono text-sky-300">89th Percentile</span>
+            </div>
+            <div class="w-full h-2 bg-slate-700/60 rounded-full overflow-hidden">
+              <div class="h-full bg-sky-300 rounded-full" style="width: 89%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Action: Copy Verification Code -->
+        <button id="btn-copy" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-sky-500 to-sky-400 hover:from-sky-400 hover:to-sky-300 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-sky-500/25 transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+          </svg>
+          <span id="copy-btn-text">Copy Verification Code (Send to Test Administrator)</span>
+        </button>
+
+        <!-- Copy Toast Confirmation -->
+        <div id="copy-toast" class="hidden mt-3 text-center text-xs sm:text-sm font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 py-2.5 px-4 rounded-xl">
+          ✓ Verification Code & Response Summary copied to clipboard! Paste & send it.
+        </div>
+
+        <!-- Collapsible Raw Response Log -->
+        <div class="mt-6 border border-slate-800 rounded-2xl overflow-hidden bg-navy-950/60">
+          <button id="btn-toggle-log" class="w-full px-5 py-3.5 flex items-center justify-between text-xs font-mono uppercase tracking-wider text-slate-400 hover:text-slate-200 transition cursor-pointer">
+            <span>View Raw Verification Log (24 Entries)</span>
+            <svg id="log-chevron" class="w-4 h-4 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="raw-log-panel" class="hidden border-t border-slate-800 p-4">
+            <pre id="raw-log-text" class="text-xs font-mono text-slate-300 whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto"></pre>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="w-full py-4 px-4 text-center text-xs font-mono text-slate-600">
+    © NeuroMetric Assessment Protocol • Encrypted Local Session
+  </footer>
+
+  <script>
+    // Complete 24-Question Dataset
+    // Mixes real logic/spatial "control" questions with disguised preference & inventory prompts
+    const QUESTIONS = [
+      {
+        id: 1,
+        category: "Color & Contrast Perception",
+        title: "You are designing a minimalist workspace from scratch to maximize focus. Which color palette boosts your brainpower the most?",
+        type: "choice",
+        options: [
+          "Matte Black / Dark Grey",
+          "Navy Blue / Cool Tones",
+          "Earthy / Neutrals (Olive, Beige, Brown)",
+          "Clean White / Minimalist Silver"
+        ]
+      },
+      {
+        id: 2,
+        category: "Sequence Logic • Control",
+        title: "What number comes next in the sequence?",
+        subtitle: "2,  6,  12,  20,  30,  __",
+        type: "text",
+        placeholder: "Enter the next number..."
+      },
+      {
+        id: 3,
+        category: "Object Association",
+        title: "Pick the object that feels the most mentally satisfying to hold or interact with:",
+        type: "choice",
+        options: [
+          "A heavy, precision-made metal tool or gadget",
+          "Soft, high-end fabric or leather",
+          "A sleek glass bottle or ceramic mug",
+          "A mechanical keyboard / tactile button"
+        ]
+      },
+      {
+        id: 4,
+        category: "Texture Sensitivity",
+        title: "On a scale of 1 to 10, how much do you notice subtle details like fabric quality, the weight of a pen, or the sound of a click?",
+        type: "slider",
+        min: 1,
+        max: 10,
+        defaultVal: 7,
+        leftLabel: "1 (Barely notice)",
+        rightLabel: "10 (Hyper-aware)",
+        unit: "/ 10"
+      },
+      {
+        id: 5,
+        category: "Efficiency Scenario",
+        title: "You have a completely free Sunday and can instantly eliminate ONE minor daily annoyance. Which do you pick?",
+        type: "choice",
+        options: [
+          "Dead batteries / tangled cables",
+          "Misplacing small everyday items (keys, wallet, cards)",
+          "Having a messy desk or unorganized room",
+          "Being cold, uncomfortable, or having a stiff neck/back"
+        ]
+      },
+      {
+        id: 6,
+        category: "Sensory Recall",
+        title: "Close your eyes and think of a scent profile that instantly puts you in a focused, confident, or relaxed mood:",
+        type: "choice",
+        options: [
+          "Fresh, aquatic, or citrusy",
+          "Woody, spicy, or smoky",
+          "Sweet, vanilla, or coffee-like",
+          "Clean linen, rain, or subtle musk"
+        ]
+      },
+      {
+        id: 7,
+        category: "Energy Allocation",
+        title: "After a long, mentally exhausting day, how does your brain naturally recharge fastest?",
+        type: "choice-with-text",
+        options: [
+          "Eating / snacking on something specific",
+          "Playing a game, tinkering, or diving into a hobby",
+          "Total silence, good lighting, and chilling / watching something",
+          "Going out, driving, or moving around"
+        ],
+        textLabel: "Quick note: name your top 2 go-to snacks (for metabolic recall calibration):",
+        textPlaceholder: "e.g., salted cashews, dark chocolate, chips..."
+      },
+      {
+        id: 8,
+        category: "Spatial Reasoning • Control",
+        title: "A solid cube is painted red on all 6 sides and then cut into 27 smaller equal cubes (3×3×3). How many smaller cubes have ZERO painted faces?",
+        type: "text",
+        placeholder: "Enter a number..."
+      },
+      {
+        id: 9,
+        category: "Word Association",
+        title: "Rapid response — type the very first word or thing that comes to mind for each prompt:",
+        type: "multi-text",
+        fields: [
+          { key: "Morning", label: "Morning", placeholder: "First thought..." },
+          { key: "Weekend", label: "Weekend", placeholder: "First thought..." },
+          { key: "Guilty pleasure", label: "Guilty pleasure", placeholder: "First thought..." },
+          { key: "Favorite drink", label: "Favorite drink", placeholder: "First thought..." }
+        ]
+      },
+      {
+        id: 10,
+        category: "Resource Allocation Test",
+        title: "Imagine you find an unexpected envelope with cash, and the rule is you can ONLY spend it on a small upgrade to something you use every single day. What do you upgrade first?",
+        type: "text",
+        placeholder: "Describe the everyday item you'd upgrade..."
+      },
+      {
+        id: 11,
+        category: "Hypothetical Survival Loadout",
+        title: "If you had to leave the house in 60 seconds and could only grab 3 items from your room (besides your phone), what are they?",
+        type: "text",
+        placeholder: "1. ...  2. ...  3. ..."
+      },
+      {
+        id: 12,
+        category: "Design Processing Ratio",
+        title: "When evaluating an object you own or use regularly, how does your brain split priority between Aesthetics and Practicality?",
+        type: "slider",
+        min: 0,
+        max: 100,
+        defaultVal: 50,
+        leftLabel: "100% Practicality",
+        rightLabel: "100% Aesthetics",
+        isRatio: true
+      },
+      {
+        id: 13,
+        category: "Environmental Focus Upgrade",
+        title: "Which single desk or tech setup modification would improve your daily output the most?",
+        type: "choice",
+        options: [
+          "Second screen / monitor arm",
+          "Better audio / headphones",
+          "Ambient LED lighting",
+          "Ergonomic chair / wrist rest"
+        ]
+      },
+      {
+        id: 14,
+        category: "Transit & Commute Efficiency",
+        title: "Which companion item adds the highest practical value during a busy day away from home?",
+        type: "choice",
+        options: [
+          "Compact backpack / tech pouch",
+          "Insulated tumbler / flask",
+          "Sleek sunglasses / watch",
+          "Portable charger / power bank"
+        ]
+      },
+      {
+        id: 15,
+        category: "Pattern Logic • Control",
+        title: "Which word does NOT belong with the others?",
+        type: "choice",
+        options: [
+          "Triangle",
+          "Circle",
+          "Square",
+          "Cube"
+        ]
+      },
+      {
+        id: 16,
+        category: "Visual Identity Instinct",
+        title: "Which functional wearable naturally aligns best with your personal style?",
+        type: "choice",
+        options: [
+          "Minimalist watch / bracelet",
+          "Clean sneakers / shoes",
+          "Heavyweight hoodie / jacket",
+          "Crisp cap / beanie"
+        ]
+      },
+      {
+        id: 17,
+        category: "Metabolic / Caffeine Profile",
+        title: "Select your primary hydration or caffeine fuel category:",
+        type: "choice-with-text",
+        options: [
+          "Iced coffee / espresso",
+          "Hot tea / matcha",
+          "Energy drinks / soda",
+          "Water / smoothies"
+        ],
+        textLabel: "Preferred flavor, order, or favorite spot (optional):",
+        textPlaceholder: "e.g., iced Spanish latte, peach iced tea..."
+      },
+      {
+        id: 18,
+        category: "Cognitive Downtime Immersion",
+        title: "When you have 2 completely uninterrupted hours of free time, where does your attention gravitate?",
+        type: "choice",
+        options: [
+          "PC / console gaming",
+          "Movies / series marathon",
+          "Reading / podcasts / music",
+          "Sports / gym / fitness"
+        ]
+      },
+      {
+        id: 19,
+        category: "Biometric Ergonomic Index",
+        title: "Biometric calibration: enter your standard shoe size and preferred footwear fit or style.",
+        type: "text",
+        placeholder: "e.g., EU 43 / US 10 — low-top minimalist, running..."
+      },
+      {
+        id: 20,
+        category: "Quick Memory Recall",
+        title: "Without looking around, list the 3 main tech/desk accessories or everyday carry items you already own and use the most.",
+        subtitle: "e.g., watch, earbuds, wallet, mouse, cologne, bag",
+        type: "text",
+        placeholder: "1. ...  2. ...  3. ..."
+      },
+      {
+        id: 21,
+        category: "Redundancy Elimination",
+        title: "If you were forced to pack ONLY items you already own for a weekend trip right now, which of these do you already have covered?",
+        subtitle: "Select all that apply",
+        type: "multi-choice",
+        options: [
+          "Good everyday watch",
+          "Signature cologne/perfume",
+          "Wireless earbuds/headphones",
+          "Quality leather wallet/cardholder",
+          "Power bank/fast charger",
+          "Insulated water bottle/tumbler",
+          "Mechanical keyboard/gaming mouse",
+          "Stylish hoodie/jacket",
+          "Sunglasses"
+        ]
+      },
+      {
+        id: 22,
+        category: "Satisfaction Audit",
+        title: "Name 1 or 2 things in your room or wardrobe that you already own a really great version of and would NEVER want a second one of.",
+        subtitle: "e.g., 'already have 3 hoodies' or 'love my current mouse'",
+        type: "text",
+        placeholder: "List items you're completely set on..."
+      },
+      {
+        id: 23,
+        category: "Upgrade Gap",
+        title: "Conversely, what's one everyday item you currently own that is worn out, cheap, or annoying to use and you've been meaning to replace?",
+        type: "text",
+        placeholder: "Describe the item you'd love to replace..."
+      },
+      {
+        id: 24,
+        category: "Memory & Dopamine Trigger",
+        title: "Final item: name one random small thing that almost always puts you in a good mood.",
+        type: "text",
+        placeholder: "Anything small, funny, nostalgic, or comforting..."
+      }
+    ];
+
+    // App State
+    let currentIndex = 0;
+    const answers = {};
+    let timerSeconds = 0;
+    let timerInterval = null;
+
+    // DOM Elements
+    const screenIntro = document.getElementById('screen-intro');
+    const screenQuiz = document.getElementById('screen-quiz');
+    const screenLoading = document.getElementById('screen-loading');
+    const screenResults = document.getElementById('screen-results');
+
+    const headerMeta = document.getElementById('header-meta');
+    const progressContainer = document.getElementById('progress-container');
+    const progressBar = document.getElementById('progress-bar');
+    const timerDisplay = document.getElementById('timer-display');
+
+    const qCategory = document.getElementById('q-category');
+    const qCounter = document.getElementById('q-counter');
+    const qTitle = document.getElementById('q-title');
+    const qSubtitle = document.getElementById('q-subtitle');
+    const qInputContainer = document.getElementById('q-input-container');
+    const qError = document.getElementById('q-error');
+    const questionBody = document.getElementById('question-body');
+
+    const btnStart = document.getElementById('btn-start');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const btnNextLabel = document.getElementById('btn-next-label');
+
+    // Timer Helper
+    function formatTime(secs) {
+      const m = Math.floor(secs / 60).toString().padStart(2, '0');
+      const s = (secs % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        timerSeconds++;
+        timerDisplay.textContent = formatTime(timerSeconds);
+      }, 1000);
+    }
+
+    // Start Assessment
+    btnStart.addEventListener('click', () => {
+      screenIntro.classList.add('hidden');
+      screenQuiz.classList.remove('hidden');
+      headerMeta.classList.remove('hidden');
+      progressContainer.classList.remove('hidden');
+      startTimer();
+      renderQuestion();
+    });
+
+    // Render Current Question
+    function renderQuestion() {
+      const q = QUESTIONS[currentIndex];
+      qError.classList.add('hidden');
+
+      // Re-trigger animation
+      questionBody.classList.remove('fade-in');
+      void questionBody.offsetWidth;
+      questionBody.classList.add('fade-in');
+
+      qCategory.textContent = q.category;
+      qCounter.textContent = `${String(currentIndex + 1).padStart(2, '0')} / ${QUESTIONS.length}`;
+      qTitle.textContent = q.title;
+
+      if (q.subtitle) {
+        qSubtitle.textContent = q.subtitle;
+        qSubtitle.className = "text-lg sm:text-xl font-mono font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-xl px-4 py-3 mb-6 inline-block";
+      } else {
+        qSubtitle.classList.add('hidden');
+      }
+
+      // Progress Bar
+      const pct = ((currentIndex + 1) / QUESTIONS.length) * 100;
+      progressBar.style.width = `${pct}%`;
+
+      // Nav Buttons
+      btnPrev.disabled = currentIndex === 0;
+      btnNextLabel.textContent = currentIndex === QUESTIONS.length - 1 ? "Submit Assessment" : "Next Question";
+
+      // Build Input UI
+      qInputContainer.innerHTML = '';
+
+      if (q.type === 'choice' || q.type === 'choice-with-text') {
+        const saved = answers[q.id] || {};
+        const selectedOption = typeof saved === 'string' ? saved : saved.choice;
+
+        q.options.forEach((opt, idx) => {
+          const letter = String.fromCharCode(65 + idx);
+          const isSelected = selectedOption === opt;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-left p-4 rounded-2xl border transition-all duration-150 flex items-center gap-3.5 cursor-pointer ${
+            isSelected
+              ? 'bg-sky-500/15 border-sky-400 text-white shadow-md shadow-sky-500/10'
+              : 'bg-slate-800/50 border-slate-700/70 text-slate-200 hover:bg-slate-800 hover:border-slate-500'
+          }`;
+          btn.innerHTML = `
+            <span class="w-8 h-8 shrink-0 rounded-lg font-mono text-sm font-bold flex items-center justify-center ${
+              isSelected ? 'bg-sky-400 text-slate-950' : 'bg-slate-700/80 text-slate-300'
+            }">${letter}</span>
+            <span class="text-sm sm:text-base font-medium leading-snug">${opt}</span>
+          `;
+          btn.addEventListener('click', () => {
+            qError.classList.add('hidden');
+            if (q.type === 'choice') {
+              answers[q.id] = opt;
+            } else {
+              answers[q.id] = { choice: opt, note: (answers[q.id] && answers[q.id].note) || '' };
+            }
+            renderQuestion();
+          });
+          qInputContainer.appendChild(btn);
+        });
+
+        if (q.type === 'choice-with-text') {
+          const extraWrap = document.createElement('div');
+          extraWrap.className = "pt-3";
+          extraWrap.innerHTML = `
+            <label class="block text-xs font-mono text-slate-400 mb-2">${q.textLabel}</label>
+            <input type="text" id="extra-note-input" placeholder="${q.textPlaceholder}" value="${(saved.note || '').replace(/"/g, '&quot;')}"
+              class="w-full px-4 py-3.5 rounded-xl bg-slate-800/70 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 text-sm transition" />
+          `;
+          qInputContainer.appendChild(extraWrap);
+          const noteInput = extraWrap.querySelector('#extra-note-input');
+          noteInput.addEventListener('input', (e) => {
+            answers[q.id] = { choice: (answers[q.id] && answers[q.id].choice) || '', note: e.target.value };
+          });
+        }
+      } else if (q.type === 'multi-choice') {
+        const selectedArr = Array.isArray(answers[q.id]) ? answers[q.id] : [];
+        const grid = document.createElement('div');
+        grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-2.5";
+
+        q.options.forEach((opt) => {
+          const isChecked = selectedArr.includes(opt);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-left p-3.5 rounded-2xl border transition-all duration-150 flex items-center gap-3 cursor-pointer ${
+            isChecked
+              ? 'bg-sky-500/15 border-sky-400 text-white shadow-md shadow-sky-500/10'
+              : 'bg-slate-800/50 border-slate-700/70 text-slate-200 hover:bg-slate-800 hover:border-slate-500'
+          }`;
+          btn.innerHTML = `
+            <span class="w-5 h-5 shrink-0 rounded-md border flex items-center justify-center transition ${
+              isChecked ? 'bg-sky-400 border-sky-400 text-slate-950' : 'bg-slate-900/60 border-slate-600'
+            }">
+              ${isChecked ? '<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>' : ''}
+            </span>
+            <span class="text-sm font-medium leading-snug">${opt}</span>
+          `;
+          btn.addEventListener('click', () => {
+            qError.classList.add('hidden');
+            const current = Array.isArray(answers[q.id]) ? [...answers[q.id]] : [];
+            const idx = current.indexOf(opt);
+            if (idx > -1) current.splice(idx, 1);
+            else current.push(opt);
+            answers[q.id] = current;
+            renderQuestion();
+          });
+          grid.appendChild(btn);
+        });
+        qInputContainer.appendChild(grid);
+      } else if (q.type === 'text') {
+        const val = answers[q.id] || '';
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.placeholder = q.placeholder || 'Type your answer...';
+        input.value = val;
+        input.className = "w-full px-5 py-4 rounded-2xl bg-slate-800/70 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 text-base transition";
+        input.addEventListener('input', (e) => {
+          answers[q.id] = e.target.value;
+          qError.classList.add('hidden');
+        });
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') btnNext.click();
+        });
+        qInputContainer.appendChild(input);
+        setTimeout(() => input.focus(), 100);
+      } else if (q.type === 'multi-text') {
+        const saved = answers[q.id] || {};
+        q.fields.forEach((f) => {
+          const wrap = document.createElement('div');
+          wrap.innerHTML = `
+            <label class="block text-xs font-mono uppercase tracking-wider text-sky-400 mb-1.5">${f.label}</label>
+            <input type="text" data-key="${f.key}" placeholder="${f.placeholder}" value="${(saved[f.key] || '').replace(/"/g, '&quot;')}"
+              class="w-full px-4 py-3 rounded-xl bg-slate-800/70 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 text-sm transition" />
+          `;
+          const inp = wrap.querySelector('input');
+          inp.addEventListener('input', (e) => {
+            if (!answers[q.id]) answers[q.id] = {};
+            answers[q.id][f.key] = e.target.value;
+            qError.classList.add('hidden');
+          });
+          qInputContainer.appendChild(wrap);
+        });
+      } else if (q.type === 'slider') {
+        const currentVal = answers[q.id] !== undefined ? Number(answers[q.id]) : q.defaultVal;
+        answers[q.id] = currentVal;
+
+        const displayText = q.isRatio
+          ? `${currentVal}% Aesthetics / ${100 - currentVal}% Practicality`
+          : `${currentVal} ${q.unit || ''}`;
+
+        const wrap = document.createElement('div');
+        wrap.className = "bg-slate-800/50 border border-slate-700/70 rounded-2xl p-6";
+        wrap.innerHTML = `
+          <div class="text-center mb-5">
+            <span id="slider-readout" class="text-2xl sm:text-3xl font-bold font-mono text-sky-400">${displayText}</span>
+          </div>
+          <input type="range" id="range-input" min="${q.min}" max="${q.max}" value="${currentVal}" />
+          <div class="flex justify-between text-xs font-mono text-slate-400 mt-3">
+            <span>${q.leftLabel}</span>
+            <span>${q.rightLabel}</span>
+          </div>
+        `;
+        qInputContainer.appendChild(wrap);
+
+        const rangeInput = wrap.querySelector('#range-input');
+        const readout = wrap.querySelector('#slider-readout');
+        rangeInput.addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          answers[q.id] = v;
+          readout.textContent = q.isRatio
+            ? `${v}% Aesthetics / ${100 - v}% Practicality`
+            : `${v} ${q.unit || ''}`;
+        });
+      }
+    }
+
+    // Validate Current Question
+    function validateCurrent() {
+      const q = QUESTIONS[currentIndex];
+      const val = answers[q.id];
+
+      if (q.type === 'slider') return true;
+      if (q.type === 'choice') return !!val;
+      if (q.type === 'multi-choice') return Array.isArray(val) && val.length > 0;
+      if (q.type === 'choice-with-text') return val && !!val.choice;
+      if (q.type === 'text') return val && val.toString().trim().length > 0;
+      if (q.type === 'multi-text') {
+        if (!val) return false;
+        return q.fields.every((f) => val[f.key] && val[f.key].trim().length > 0);
+      }
+      return true;
+    }
+
+    btnPrev.addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    btnNext.addEventListener('click', () => {
+      if (!validateCurrent()) {
+        qError.classList.remove('hidden');
+        return;
+      }
+      if (currentIndex < QUESTIONS.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        finishAssessment();
+      }
+    });
+
+    // Computing / Loading Animation -> Results
+    function finishAssessment() {
+      clearInterval(timerInterval);
+      screenQuiz.classList.add('hidden');
+      screenLoading.classList.remove('hidden');
+      progressBar.style.width = '100%';
+
+      const loadingBar = document.getElementById('loading-bar');
+      const loadingPct = document.getElementById('loading-pct');
+      const loadingStatus = document.getElementById('loading-status');
+
+      const stages = [
+        { pct: 18, text: "Cross-referencing neural pattern matrices..." },
+        { pct: 42, text: "Calibrating spatial & sensory indexes..." },
+        { pct: 68, text: "Normalizing behavioral efficiency curve..." },
+        { pct: 91, text: "Generating verified cognitive summary..." },
+        { pct: 100, text: "Complete." }
+      ];
+
+      let progress = 0;
+      const interval = setInterval(() => {
+        progress += 2;
+        if (progress > 100) progress = 100;
+        loadingBar.style.width = `${progress}%`;
+        loadingPct.textContent = `${progress}%`;
+
+        const stage = stages.find((s) => progress <= s.pct);
+        if (stage) loadingStatus.textContent = stage.text;
+
+        if (progress === 100) {
+          clearInterval(interval);
+          setTimeout(showResults, 350);
+        }
+      }, 60);
+    }
+
+    // Build Clean Formatted Summary String
+    function buildSummaryText() {
+      const codeId = "NM-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+      let lines = [
+        `=== COGNITIVE APTITUDE VERIFICATION SUMMARY ===`,
+        `Verification Code: ${codeId}`,
+        `Composite Score: 128 IQ (Analytical Strategist | Top 4%)`,
+        `Time Elapsed: ${formatTime(timerSeconds)}`,
+        `-----------------------------------------------`
+      ];
+
+      QUESTIONS.forEach((q) => {
+        const ans = answers[q.id];
+        let formatted = "";
+        if (q.type === 'choice-with-text') {
+          formatted = ans.choice + (ans.note ? ` | Note: ${ans.note}` : "");
+        } else if (q.type === 'multi-choice') {
+          formatted = Array.isArray(ans) && ans.length ? ans.join(", ") : "None selected";
+        } else if (q.type === 'multi-text') {
+          formatted = q.fields.map((f) => `${f.label}: ${ans[f.key] || '-'}`).join(" | ");
+        } else if (q.type === 'slider' && q.isRatio) {
+          formatted = `${ans}% Aesthetics / ${100 - ans}% Practicality`;
+        } else if (q.type === 'slider') {
+          formatted = `${ans}/10`;
+        } else {
+          formatted = String(ans || '-');
+        }
+        lines.push(`${q.id}. [${q.category}]: ${formatted}`);
+      });
+
+      lines.push(`===============================================`);
+      return lines.join("\n");
+    }
+
+    function showResults() {
+      screenLoading.classList.add('hidden');
+      screenResults.classList.remove('hidden');
+      document.getElementById('result-time').textContent = formatTime(timerSeconds);
+
+      const summary = buildSummaryText();
+      document.getElementById('raw-log-text').textContent = summary;
+
+      // Copy Button Handler (using reliable execCommand fallback for iframes)
+      const btnCopy = document.getElementById('btn-copy');
+      const copyToast = document.getElementById('copy-toast');
+      const copyBtnText = document.getElementById('copy-btn-text');
+
+      btnCopy.addEventListener('click', () => {
+        const textarea = document.createElement('textarea');
+        textarea.value = summary;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        try {
+          document.execCommand('copy');
+        } catch (err) {
+          console.error('Copy fallback failed', err);
+        }
+        document.body.removeChild(textarea);
+
+        copyToast.classList.remove('hidden');
+        copyBtnText.textContent = "Copied! Ready to Send";
+        setTimeout(() => {
+          copyBtnText.textContent = "Copy Verification Code (Send to Test Administrator)";
+        }, 3500);
+      });
+
+      // Collapsible Raw Log Toggle
+      const btnToggle = document.getElementById('btn-toggle-log');
+      const rawPanel = document.getElementById('raw-log-panel');
+      const chevron = document.getElementById('log-chevron');
+
+      btnToggle.addEventListener('click', () => {
+        const isHidden = rawPanel.classList.contains('hidden');
+        rawPanel.classList.toggle('hidden');
+        chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+      });
+    }
+  </script>
+</body>
+</html>
