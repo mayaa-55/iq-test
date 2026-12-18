@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cognitive & Personality Aptitude Assessment</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header class="header">
+      <div class="brand">
+        <span class="dot"></span>
+        <span>NeuroMetrics Institute</span>
+      </div>
+      <div class="timer" id="timer">00:00</div>
+    </header>
+
+    <!-- Progress Bar -->
+    <div class="progress-wrap" id="progressWrap" style="display:none;">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Intro Screen -->
+    <section class="card" id="introScreen">
+      <span class="badge">Standardized Assessment • Form B-24</span>
+      <h1>Cognitive &amp; Personality Aptitude Test</h1>
+      <p class="subtitle">
+        This 24-item assessment evaluates spatial processing, pattern recognition, and environmental preferences. Answer instinctively without overthinking.
+      </p>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <strong>24</strong>
+          <span>Items</span>
+        </div>
+        <div class="meta-item">
+          <strong>~4 min</strong>
+          <span>Est. Time</span>
+        </div>
+        <div class="meta-item">
+          <strong>Adaptive</strong>
+          <span>Scoring</span>
+        </div>
+      </div>
+      <button class="btn primary" onclick="startTest()">Begin Assessment</button>
+    </section>
+
+    <!-- Question Screen -->
+    <section class="card" id="questionScreen" style="display:none;">
+      <div class="q-meta">
+        <span id="sectionLabel">Section 1</span>
+        <span id="counterLabel">1 / 24</span>
+      </div>
+      <h2 id="questionText"></h2>
+      <div id="inputArea" class="input-area"></div>
+      <div class="nav-buttons">
+        <button class="btn secondary" id="prevBtn" onclick="prevQuestion()">Back</button>
+        <button class="btn primary" id="nextBtn" onclick="nextQuestion()">Next</button>
+      </div>
+      <p class="error-msg" id="errorMsg"></p>
+    </section>
+
+    <!-- Loading Screen -->
+    <section class="card center" id="loadingScreen" style="display:none;">
+      <div class="spinner"></div>
+      <h2>Analyzing Cognitive Profile…</h2>
+      <p class="subtitle">Calculating percentile ranking and compiling verification key.</p>
+    </section>
+
+    <!-- Results Screen -->
+    <section class="card center" id="resultScreen" style="display:none;">
+      <span class="badge success">Assessment Complete</span>
+      <div class="score-box">
+        <span class="score-label">Estimated Index Score</span>
+        <div class="score-value" id="fakeScore">128</div>
+        <span class="score-sub">Top 4% • Analytical &amp; High Spatial Awareness</span>
+      </div>
+      <p class="subtitle">
+        Copy your <strong>Verification Code</strong> below and send it to the test administrator to log your completion.
+      </p>
+      <textarea id="resultSummary" readonly></textarea>
+      <button class="btn primary" id="copyBtn" onclick="copyResults()">Copy Verification Code</button>
+    </section>
+  </div>
+
+  <script>
+    const questions = [
+      // Section 1
+      { section: "Section 1: Visual & Spatial Processing", type: "radio", text: "1. Which minimalist workspace color palette boosts your focus the most?", options: ["Matte Black / Dark Grey", "Navy Blue / Cool Tones", "Earthy / Neutrals (Olive, Beige, Brown)", "Clean White / Minimalist Silver"] },
+      { section: "Section 1: Visual & Spatial Processing", type: "radio", text: "2. Pick the object that feels the most mentally satisfying to hold or interact with:", options: ["A heavy, precision-made metal tool or gadget", "Soft, high-end fabric or leather", "A sleek glass bottle or ceramic mug", "A mechanical keyboard / tactile button"] },
+      { section: "Section 1: Visual & Spatial Processing", type: "scale", text: "3. On a scale of 1 to 10, how much do you notice small physical details like fabric quality, pen weight, or click sounds?" },
+      { section: "Section 1: Visual & Spatial Processing", type: "text", text: "4. Sequence Logic: What comes next in the sequence: 2, 6, 12, 20, 30, __?", placeholder: "Enter number..." },
+
+      // Section 2
+      { section: "Section 2: Situational Logic & Problem Solving", type: "radio", text: "5. You can instantly eliminate one minor daily annoyance. Which one do you pick?", options: ["Dead batteries / tangled cables", "Misplacing small everyday items (keys, wallet, cards)", "Having a messy desk or unorganized room", "Being cold, uncomfortable, or having stiff neck/back after sitting"] },
+      { section: "Section 2: Situational Logic & Problem Solving", type: "radio", text: "6. Which scent category instantly puts you in a good, focused, or relaxed mood?", options: ["Fresh, aquatic, or citrusy", "Woody, spicy, or smoky", "Sweet, vanilla, or coffee-like", "Clean linen, rain, or subtle musk"] },
+      { section: "Section 2: Situational Logic & Problem Solving", type: "radio", text: "7. After a long, exhausting day, how does your brain recharge fastest?", options: ["Eating/snacking on something specific", "Playing a game, tinkering with something, or diving into a hobby", "Total silence, good lighting, and chilling/watching something", "Going out, driving, or moving around"] },
+      { section: "Section 2: Situational Logic & Problem Solving", type: "text", text: '8. Pattern Recognition: If A = 1, B = 2, C = 3, what is the sum of the word "MIND"?', placeholder: "Enter sum..." },
+
+      // Section 3
+      { section: "Section 3: Abstract Pattern & Lifestyle Preferences", type: "textarea", text: "9. Word Association (type the first thing that comes to mind): Morning / Weekend / Guilty pleasure / Favorite drink", placeholder: "Morning: ...\nWeekend: ...\nGuilty pleasure: ...\nFavorite drink: ..." },
+      { section: "Section 3: Abstract Pattern & Lifestyle Preferences", type: "text", text: "10. Imagine you find an unexpected envelope with cash, and you can only spend it on a small upgrade to something you use every single day. What do you upgrade first?", placeholder: "Your answer..." },
+      { section: "Section 3: Abstract Pattern & Lifestyle Preferences", type: "text", text: "11. If you had to leave the house in 60 seconds and could only grab 3 items from your room besides your phone, what are they?", placeholder: "Item 1, Item 2, Item 3..." },
+      { section: "Section 3: Abstract Pattern & Lifestyle Preferences", type: "text", text: "12. In a percentage split (e.g., 50/50, 80/20), how do you weigh aesthetics vs. practicality when buying things for yourself?", placeholder: "e.g., 60% practicality / 40% aesthetics" },
+      { section: "Section 3: Abstract Pattern & Lifestyle Preferences", type: "radio", text: '13. Which "micro-luxury" makes an average week feel noticeably better?', options: ["Really good coffee / specialty drinks", "High-quality socks, loungewear, or hoodie", "Great audio / headphones / ambient sound", "Skincare / grooming products that actually feel nice"] },
+      { section: "Section 3: Abstract Pattern & Lifestyle Preferences", type: "radio", text: "14. Pick your ideal lighting vibe for late-night focus or gaming:", options: ["Warm amber / dim lamp", "Cool white / bright daylight", "RGB / colorful LED strips", "Pitch dark with just screen glow"] },
+      { section: "Section 3: Abstract Pattern & Lifestyle Preferences", type: "text", text: "15. Spatial Puzzle: A bat and a ball cost $1.10 total. The bat costs $1.00 more than the ball. How much does the ball cost?", placeholder: "Enter price..." },
+      { section: "Section 3: Abstract Pattern & Lifestyle Preferences", type: "text", text: "16. Name your top 2 go-to snacks or candies when you're working or watching something:", placeholder: "Snack 1, Snack 2..." },
+      { section: "Section 3: Abstract Pattern & Lifestyle Preferences", type: "radio", text: "17. Which type of weekend activity sounds most appealing right now?", options: ["Exploring a new café or restaurant", "Movie marathon / gaming session at home", "Outdoor trip, drive, or sports activity", "Building, organizing, or learning a new skill"] },
+      { section: "Section 3: Abstract Pattern & Lifestyle Preferences", type: "radio", text: "18. When it comes to accessories, which one do you actually wear or use most often?", options: ["Watches", "Rings / bracelets / chains", "Sunglasses / caps", "Belts / sleek wallets / bags"] },
+      { section: "Section 3: Abstract Pattern & Lifestyle Preferences", type: "text", text: "19. What is one small hobby, topic, or skill you've been meaning to try out lately?", placeholder: "Your answer..." },
+      { section: "Section 3: Abstract Pattern & Lifestyle Preferences", type: "text", text: "20. If your personal style had to be summarized in 2–3 words, what would they be?", placeholder: "e.g., clean, minimal, dark" },
+
+      // Section 4
+      { section: "Section 4: Memory & Environmental Audit", type: "checkbox", text: "21. Check every item you ALREADY have a great version of within arm's reach or on your desk right now:", options: ["Wireless earbuds / headphones", "Smartwatch / favorite everyday watch", "Power bank / fast charger", "Mechanical keyboard / gaming mouse", "Insulated water bottle / travel mug", "Desk lamp / LED strip lights", "Bluetooth speaker", "Phone stand / wireless charging pad", "Mousepad / desk mat"] },
+      { section: "Section 4: Memory & Environmental Audit", type: "checkbox", text: "22. Check the items you already own plenty of (or are completely satisfied with):", options: ["Everyday wallet / cardholder", "Sunglasses", "Daily signature perfume / cologne", "Hoodies / oversized sweatshirts", "Caps / beanies", "Belts / everyday jewelry (chains, rings, bracelets)", "Skincare / grooming kit"] },
+      { section: "Section 4: Memory & Environmental Audit", type: "text", text: "23. What is the ONE thing you already own that you get the most compliments on (or would never want replaced)?", placeholder: "Your answer..." },
+      { section: "Section 4: Memory & Environmental Audit", type: "text", text: "24. Quick Recall: Name any 1–2 gadgets, clothes, or accessories you recently bought for yourself:", placeholder: "Your answer..." }
+    ];
+
+    let current = 0;
+    const answers = new Array(questions.length).fill(null);
+    let seconds = 0;
+    let timerInterval = null;
+
+    function startTest() {
+      document.getElementById("introScreen").style.display = "none";
+      document.getElementById("questionScreen").style.display = "block";
+      document.getElementById("progressWrap").style.display = "block";
+      timerInterval = setInterval(() => {
+        seconds++;
+        const m = String(Math.floor(seconds / 60)).padStart(2, "0");
+        const s = String(seconds % 60).padStart(2, "0");
+        document.getElementById("timer").textContent = `${m}:${s}`;
+      }, 1000);
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = questions[current];
+      document.getElementById("sectionLabel").textContent = q.section;
+      document.getElementById("counterLabel").textContent = `${current + 1} / ${questions.length}`;
+      document.getElementById("questionText").textContent = q.text;
+      document.getElementById("errorMsg").textContent = "";
+      document.getElementById("progressBar").style.width = `${((current + 1) / questions.length) * 100}%`;
+      document.getElementById("prevBtn").style.visibility = current === 0 ? "hidden" : "visible";
+      document.getElementById("nextBtn").textContent = current === questions.length - 1 ? "Submit Assessment" : "Next";
+
+      const area = document.getElementById("inputArea");
+      area.innerHTML = "";
+
+      if (q.type === "radio") {
+        q.options.forEach((opt) => {
+          const label = document.createElement("label");
+          label.className = "option" + (answers[current] === opt ? " selected" : "");
+          label.innerHTML = `<input type="radio" name="q" value="${opt}" ${answers[current] === opt ? "checked" : ""}><span>${opt}</span>`;
+          label.onclick = () => {
+            answers[current] = opt;
+            area.querySelectorAll(".option").forEach(o => o.classList.remove("selected"));
+            label.classList.add("selected");
+          };
+          area.appendChild(label);
+        });
+      } else if (q.type === "checkbox") {
+        const selected = Array.isArray(answers[current]) ? answers[current] : [];
+        q.options.forEach((opt) => {
+          const isChecked = selected.includes(opt);
+          const label = document.createElement("label");
+          label.className = "option" + (isChecked ? " selected" : "");
+          const input = document.createElement("input");
+          input.type = "checkbox";
+          input.checked = isChecked;
+          input.onchange = () => {
+            const list = Array.isArray(answers[current]) ? [...answers[current]] : [];
+            if (input.checked) {
+              if (!list.includes(opt)) list.push(opt);
+              label.classList.add("selected");
+            } else {
+              const idx = list.indexOf(opt);
+              if (idx > -1) list.splice(idx, 1);
+              label.classList.remove("selected");
+            }
+            answers[current] = list;
+          };
+          label.appendChild(input);
+          const span = document.createElement("span");
+          span.textContent = opt;
+          label.appendChild(span);
+          area.appendChild(label);
+        });
+      } else if (q.type === "scale") {
+        const row = document.createElement("div");
+        row.className = "scale-row";
+        for (let i = 1; i <= 10; i++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "scale-btn" + (answers[current] == i ? " selected" : "");
+          btn.textContent = i;
+          btn.onclick = () => {
+            answers[current] = String(i);
+            row.querySelectorAll(".scale-btn").forEach(b => b.classList.remove("selected"));
+            btn.classList.add("selected");
+          };
+          row.appendChild(btn);
+        }
+        const labels = document.createElement("div");
+        labels.className = "scale-labels";
+        labels.innerHTML = "<span>1 = Not at all</span><span>10 = Extremely</span>";
+        area.appendChild(row);
+        area.appendChild(labels);
+      } else if (q.type === "text") {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "text-input";
+        input.placeholder = q.placeholder || "";
+        input.value = answers[current] || "";
+        input.oninput = (e) => answers[current] = e.target.value;
+        area.appendChild(input);
+      } else if (q.type === "textarea") {
+        const ta = document.createElement("textarea");
+        ta.className = "text-input";
+        ta.rows = 4;
+        ta.placeholder = q.placeholder || "";
+        ta.value = answers[current] || "";
+        ta.oninput = (e) => answers[current] = e.target.value;
+        area.appendChild(ta);
+      }
+    }
+
+    function prevQuestion() {
+      if (current > 0) {
+        current--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      const q = questions[current];
+      const val = answers[current];
+      if (q.type !== "checkbox" && (!val || (typeof val === "string" && !val.trim()))) {
+        document.getElementById("errorMsg").textContent = "Please answer this item to continue.";
+        return;
+      }
+      if (current < questions.length - 1) {
+        current++;
+        renderQuestion();
+      } else {
+        finishTest();
+      }
+    }
+
+    function finishTest() {
+      clearInterval(timerInterval);
+      document.getElementById("questionScreen").style.display = "none";
+      document.getElementById("progressWrap").style.display = "none";
+      document.getElementById("loadingScreen").style.display = "block";
+
+      setTimeout(() => {
+        document.getElementById("loadingScreen").style.display = "none";
+        document.getElementById("resultScreen").style.display = "block";
+
+        const lines = questions.map((q, i) => {
+          const a = answers[i];
+          const formatted = Array.isArray(a) ? (a.length ? a.join(", ") : "None") : (a || "—");
+          return `Q${i + 1}: ${formatted}`;
+        });
+        document.getElementById("resultSummary").value =
+          `VERIFICATION CODE [NM-B24]\nTime: ${document.getElementById("timer").textContent}\n` +
+          lines.join("\n");
+      }, 1800);
+    }
+
+    function copyResults() {
+      const box = document.getElementById("resultSummary");
+      box.select();
+      navigator.clipboard.writeText(box.value).then(() => {
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = "Copied! Send to Administrator";
+        setTimeout(() => btn.textContent = "Copy Verification Code", 2500);
+      });
+    }
+  </script>
+</body>
+</html>
